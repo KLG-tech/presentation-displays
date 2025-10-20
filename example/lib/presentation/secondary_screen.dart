@@ -13,12 +13,13 @@ class SecondaryScreen extends StatefulWidget {
 
 class _SecondaryScreenState extends State<SecondaryScreen> {
   String value = "init";
-  WebViewController _controller = WebViewController();
+
+  // WebViewController _controller = WebViewController();
 
   @override
   void initState() {
     value = dotenv.get("url");
-    _controller.loadRequest(Uri.parse(value));
+    // _controller.loadRequest(Uri.parse(value));
     super.initState();
   }
 
@@ -31,15 +32,7 @@ class _SecondaryScreenState extends State<SecondaryScreen> {
               value = argument;
             });
           },
-          child: Container(
-            color: Colors.white,
-            child: Column(
-              children: [
-                Text(value),
-                Expanded(child: ColoredBox(color: Colors.amber, child: WebViewWidget(controller: _controller)),)
-              ]
-            ),
-          ),
+          child: Center(child: Text(value)),
         ));
   }
 }

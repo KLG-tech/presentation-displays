@@ -37,16 +37,16 @@ class _DisplayManagerScreenState extends State<DisplayManagerScreen> {
       },
     );
     _controller.loadRequest(Uri.parse(dotenv.get("url")));
-    Future.delayed(const Duration(seconds: 5)).then((value) => _gotoSecondaryScreen());
+    // Future.delayed(const Duration(seconds: 5)).then((value) => _gotoSecondaryScreen());
     super.initState();
   }
 
   void _gotoSecondaryScreen() async {
-    final a = await displayManager.getDisplays();
-    if ((a??[]).isNotEmpty) {
-      displayManager.showSecondaryDisplay(
-          displayId: a!.last.displayId!, routerName: "presentation");
-    }
+    // final a = await displayManager.getDisplays();
+    // if ((a??[]).isNotEmpty) {
+    //   displayManager.showSecondaryDisplay(
+    //       displayId: a!.last.displayId!, routerName: "presentation");
+    // }
   }
 
   @override
@@ -55,7 +55,7 @@ class _DisplayManagerScreenState extends State<DisplayManagerScreen> {
       appBar: AppBar(
         title: const Text('Plugin example app'),
       ),
-      body: WebViewWidget(controller: _controller),
+      body: widgetDisplay(),
     );
   }
 
@@ -67,7 +67,9 @@ class _DisplayManagerScreenState extends State<DisplayManagerScreen> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             _getDisplays(),
-            _showPresentation(),
+            _showPresentation(mode: PresentationMode.web),
+            _showPresentation(mode: PresentationMode.full),
+            _showPresentation(mode: PresentationMode.split),
             _hidePresentation(),
             _transferData(),
             _getDisplayeById(),
@@ -110,7 +112,7 @@ class _DisplayManagerScreenState extends State<DisplayManagerScreen> {
     );
   }
 
-  Widget _showPresentation() {
+  Widget _showPresentation({PresentationMode mode = PresentationMode.web}) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -126,14 +128,14 @@ class _DisplayManagerScreenState extends State<DisplayManagerScreen> {
           ),
         ),
         Button(
-            title: "Show presentation",
+            title: "Show presentation (${mode.name})",
             onPressed: () async {
               int? displayId = int.tryParse(_indexToShareController.text);
               if (displayId != null) {
                 for (final display in displays) {
                   if (display?.displayId == displayId) {
                     displayManager.showSecondaryDisplay(
-                        displayId: displayId, routerName: "presentation");
+                        displayId: displayId, routerName: "presentation", mode: mode);
                   }
                 }
               }
@@ -194,7 +196,9 @@ class _DisplayManagerScreenState extends State<DisplayManagerScreen> {
             title: "TransferData",
             onPressed: () async {
               String data = _dataToTransferController.text;
-              await displayManager.transferDataToPresentation(data);
+              await displayManager.transferDataToPresentation({
+                'url': data,
+              });
             }),
         const Divider(),
       ],

@@ -60,7 +60,7 @@ class DisplayManager {
   /// See [DISPLAY_CATEGORY_PRESENTATION]
   Future<List<Display>?> getDisplays({String? category}) async {
     List<dynamic> origins = await jsonDecode((await _displayMethodChannel
-            ?.invokeMethod(_listDisplay, category))) ??
+        ?.invokeMethod(_listDisplay, category))) ??
         [];
     List<Display> displays = [];
     for (var element in origins) {
@@ -115,13 +115,10 @@ class DisplayManager {
   ///
   /// return [Future<bool>] about the status has been display or not
   Future<bool?>? showSecondaryDisplay(
-      {required int displayId, required String routerName}) async {
+      {required int displayId, required String routerName, PresentationMode mode = PresentationMode.full}) async {
     return await _displayMethodChannel?.invokeMethod<bool?>(
         _showPresentation,
-        "{"
-        "\"displayId\": $displayId,"
-        "\"routerName\": \"$routerName\""
-        "}");
+        "{\"displayId\": $displayId, \"routerName\": \"$routerName\", \"mode\": \"${mode.name}\"}");
   }
 
   /// Hides secondary display that is attached to the specified display
@@ -134,8 +131,8 @@ class DisplayManager {
     return await _displayMethodChannel?.invokeMethod<bool?>(
         _hidePresentation,
         "{"
-        "\"displayId\": $displayId"
-        "}");
+            "\"displayId\": $displayId"
+            "}");
   }
 
   /// Transfer data to a secondary display
@@ -201,3 +198,5 @@ class DisplayManager {
     return _displayEventChannel?.receiveBroadcastStream().cast();
   }
 }
+
+enum PresentationMode { full, split, web }
