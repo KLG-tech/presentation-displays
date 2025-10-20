@@ -138,6 +138,13 @@ class PresentationDisplaysPlugin : FlutterPlugin, ActivityAware, MethodChannel.M
           result.success(false)
         }
       }
+      "loadUrl" -> {
+        val obj = JSONObject(call.arguments as String)
+        val url = obj.getString("url")
+        Log.i(TAG, "Received URL update for WebView: $url")
+        presentation?.loadUrl(url)
+        result.success(true)
+      }
     }
   }
 

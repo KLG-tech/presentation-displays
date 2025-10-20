@@ -192,6 +192,12 @@ class DisplayManager {
         _transferDataToPresentation, arguments);
   }
 
+  /// send url to presentation display
+  Future<bool?> sendUrlToPresentation(String url) async {
+    final args = jsonEncode({'url': url});
+    return await _displayMethodChannel?.invokeMethod<bool?>('loadUrl', args);
+  }
+
   /// Subscribe to the stream to get notifications about connected / disconnected displays
   /// Streams [1] for new connected display and [0] for disconnected display
   Stream<int?>? get connectedDisplaysChangedStream {

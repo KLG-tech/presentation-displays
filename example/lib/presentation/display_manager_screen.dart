@@ -27,7 +27,8 @@ class _DisplayManagerScreenState extends State<DisplayManagerScreen> {
   final TextEditingController _nameOfIndexController = TextEditingController();
   String _nameOfIndex = "";
 
-  WebViewController _controller = WebViewController();
+  final TextEditingController _urlController = TextEditingController();
+  String _url = "";
 
   @override
   void initState() {
@@ -36,7 +37,7 @@ class _DisplayManagerScreenState extends State<DisplayManagerScreen> {
         debugPrint("connected displays changed: $event");
       },
     );
-    _controller.loadRequest(Uri.parse(dotenv.get("url")));
+    // _controller.loadRequest(Uri.parse(dotenv.get("url")));
     // Future.delayed(const Duration(seconds: 5)).then((value) => _gotoSecondaryScreen());
     super.initState();
   }
@@ -67,6 +68,7 @@ class _DisplayManagerScreenState extends State<DisplayManagerScreen> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             _getDisplays(),
+            _loadUrl(),
             _showPresentation(mode: PresentationMode.web),
             _showPresentation(mode: PresentationMode.full),
             _showPresentation(mode: PresentationMode.split),
@@ -275,4 +277,30 @@ class _DisplayManagerScreenState extends State<DisplayManagerScreen> {
       ],
     );
   }
+
+  Widget _loadUrl() {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: TextField(
+            controller: _urlController,
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
+              labelText: 'Url Link',
+            ),
+          ),
+        ),
+        Button(
+            title: "Load new url",
+            onPressed: () async {
+                await displayManager.sendUrlToPresentation(_urlController.text);
+            }),
+        const Divider(),
+      ],
+    );
+  }
+
 }

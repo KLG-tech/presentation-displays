@@ -130,4 +130,13 @@ class PresentationDisplay(
         flutterView?.detachFromFlutterEngine()
         flutterView = null
     }
+
+    fun loadUrl(url: String?) {
+        if (url.isNullOrEmpty()) return
+        webView?.post {
+            Log.d("PresentationDisplay", "Loading new URL: $url")
+            webView?.loadUrl(url)
+        }
+    }
+
 }
