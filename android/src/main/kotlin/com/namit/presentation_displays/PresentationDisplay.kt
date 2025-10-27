@@ -18,7 +18,9 @@ class PresentationDisplay(
         context: Context,
         private val tag: String,
         display: Display,
-        private val mode: String = "full" // default: full Flutter
+        private val mode: String = "full", // default: full Flutter
+        private val defaultUrl: String = "https://flutter.dev",
+        private val isFullWebview: Boolean = true
 ) : Presentation(context, display) {
 
     private var flutterView: FlutterView? = null
@@ -32,7 +34,7 @@ class PresentationDisplay(
 
             // ✅ Full WebView only
             "web" -> {
-                webView = createWebView("https://pub.dev/").also {
+                webView = createWebView(defaultUrl).also {
                     setContentView(it)
                 }
             }
@@ -62,14 +64,14 @@ class PresentationDisplay(
                 } ?: Log.e("PresentationDisplay", "Can't find FlutterEngine with cache name $tag")
 
                 // WebView → overlay kanan sebagian
-                webView = createWebView("https://flutter.dev")
+                webView = createWebView(defaultUrl)
                 val screenWidth = context.resources.displayMetrics.widthPixels
                 val screenHeight = context.resources.displayMetrics.heightPixels
 
-                val overlayWidth = (screenWidth * 0.4).toInt() // 40% layar kanan
+                val overlayWidth = (screenWidth * 0.5).toInt() // 50% layar kanan
                 val toolbarHeightPx = TypedValue.applyDimension(
                         TypedValue.COMPLEX_UNIT_DIP,
-                        56f, // kToolbarHeight Flutter
+                        if (isFullWebview) 0f else 56f, // kToolbarHeight Flutter
                         context.resources.displayMetrics
                 ).toInt()
 
@@ -107,7 +109,7 @@ class PresentationDisplay(
     }
 
     // ✅ WebView setup (fit ke layar & auto scale)
-    private fun createWebView(initialUrl: String = "https://flutter.dev"): WebView {
+    private fun createWebView(initialUrl: String = defaultUrl): WebView {
         return WebView(context).apply {
             layoutParams = FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,

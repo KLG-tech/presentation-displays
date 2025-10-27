@@ -87,11 +87,13 @@ class PresentationDisplaysPlugin : FlutterPlugin, ActivityAware, MethodChannel.M
           val mode: String = if (obj.has("mode")) obj.getString("mode") else "full"
           val display = displayManager?.getDisplay(displayId)
           if (display != null) {
+            val defaultUrl = if (obj.has("defaultUrl")) obj.getString("defaultUrl") else "https://flutter.dev"
+            val isFullWebView = if (obj.has("isFullWebview")) obj.getBoolean("isFullWebview") else true
             val flutterEngine = createFlutterEngine(tag)
             flutterEngine?.let {
               flutterEngineChannel =
                       MethodChannel(it.dartExecutor.binaryMessenger, "${viewTypeId}_engine")
-              presentation = context?.let { it1 -> PresentationDisplay(it1, tag, display, mode) }
+              presentation = context?.let { it1 -> PresentationDisplay(it1, tag, display, mode, defaultUrl, isFullWebView) }
               Log.i(TAG, "presentation: $presentation")
               presentation?.show()
 

@@ -137,7 +137,7 @@ class _DisplayManagerScreenState extends State<DisplayManagerScreen> {
                 for (final display in displays) {
                   if (display?.displayId == displayId) {
                     displayManager.showSecondaryDisplay(
-                        displayId: displayId, routerName: "presentation", mode: mode);
+                        displayId: displayId, routerName: "presentation", mode: mode, defaultUrl: 'https://fbindonesia.com', isFullWebView: true);
                   }
                 }
               }

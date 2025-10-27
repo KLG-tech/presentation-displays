@@ -111,14 +111,24 @@ class DisplayManager {
   /// If we can't find the router name, the secondary display a blank screen
   /// [displayId] The id of display to which the secondary display should be attached.
   /// [routerName] The screen you want to display on the secondary display.
+  /// [mode] Presentation mode are enum from [PresentationMode.split], [PresentationMode.web], or [PresentationMode.full]
+  /// [PresentationMode.split] will add native web view in right position with 40% screen width used
+  /// [PresentationMode.web] will add native web view in secondary display
+  /// [PresentationMode.full] only used flutter  widget in secondary display
+  /// [defaultUrl] provided default url for [PresentationMode.split] or [PresentationMode.web]
+  /// [isFullWebView] default is true, is for custom footer with 56f height
   /// </P>
   ///
   /// return [Future<bool>] about the status has been display or not
-  Future<bool?>? showSecondaryDisplay(
-      {required int displayId, required String routerName, PresentationMode mode = PresentationMode.full}) async {
-    return await _displayMethodChannel?.invokeMethod<bool?>(
-        _showPresentation,
-        "{\"displayId\": $displayId, \"routerName\": \"$routerName\", \"mode\": \"${mode.name}\"}");
+  Future<bool?>? showSecondaryDisplay({
+    required int displayId,
+    required String routerName,
+    PresentationMode mode = PresentationMode.full,
+    String? defaultUrl,
+    bool isFullWebView = true,
+  }) async {
+    return await _displayMethodChannel?.invokeMethod<bool?>(_showPresentation,
+        "{\"displayId\": $displayId, \"routerName\": \"$routerName\", \"mode\": \"${mode.name}\", \"defaultUrl\": \"$defaultUrl\", \"isFullWebview\": $isFullWebView}");
   }
 
   /// Hides secondary display that is attached to the specified display
