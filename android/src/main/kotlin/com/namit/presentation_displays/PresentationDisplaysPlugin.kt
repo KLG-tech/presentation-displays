@@ -85,6 +85,8 @@ class PresentationDisplaysPlugin : FlutterPlugin, ActivityAware, MethodChannel.M
           val displayId: Int = obj.getInt("displayId")
           val tag: String = obj.getString("routerName")
           val mode: String = if (obj.has("mode")) obj.getString("mode") else "full"
+          val defaultUrl = if (obj.has("defaultUrl")) obj.getString("defaultUrl") else "https://flutter.dev"
+          val isFullWebView = if (obj.has("isFullWebview")) obj.getBoolean("isFullWebview") else true
           val display = displayManager?.getDisplay(displayId)
           if (display == null) {
             result.error("404", "Can't find display with displayId is $displayId", null)
@@ -214,6 +216,15 @@ class PresentationDisplaysPlugin : FlutterPlugin, ActivityAware, MethodChannel.M
   }
 
   override fun onDetachedFromActivityForConfigChanges() {}
+
+  private data class PresentationConfig(
+          val displayId: Int,
+          val routerName: String,
+          val mode: String,
+          val isFullWebview: Boolean
+  )
+
+  private var lastConfig: PresentationConfig? = null
 }
 
 class DisplayConnectedStreamHandler(private var displayManager: DisplayManager?) :
@@ -245,13 +256,4 @@ class DisplayConnectedStreamHandler(private var displayManager: DisplayManager?)
     handler = null
     displayManager?.unregisterDisplayListener(displayListener)
   }
-
-  private data class PresentationConfig(
-          val displayId: Int,
-          val routerName: String,
-          val mode: String,
-          val isFullWebview: Boolean
-  )
-
-  private var lastConfig: PresentationConfig? = null
 }
