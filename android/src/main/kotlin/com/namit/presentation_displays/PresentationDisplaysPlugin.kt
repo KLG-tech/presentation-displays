@@ -86,23 +86,60 @@ class PresentationDisplaysPlugin : FlutterPlugin, ActivityAware, MethodChannel.M
           val tag: String = obj.getString("routerName")
           val mode: String = if (obj.has("mode")) obj.getString("mode") else "full"
           val display = displayManager?.getDisplay(displayId)
-          if (display != null) {
-            val defaultUrl = if (obj.has("defaultUrl")) obj.getString("defaultUrl") else "https://flutter.dev"
-            val isFullWebView = if (obj.has("isFullWebview")) obj.getBoolean("isFullWebview") else true
-            val flutterEngine = createFlutterEngine(tag)
-            flutterEngine?.let {
-              flutterEngineChannel =
-                      MethodChannel(it.dartExecutor.binaryMessenger, "${viewTypeId}_engine")
-              presentation = context?.let { it1 -> PresentationDisplay(it1, tag, display, mode, defaultUrl, isFullWebView) }
-              Log.i(TAG, "presentation: $presentation")
-              presentation?.show()
-
-              result.success(true)
-            }
-                    ?: result.error("404", "Can't find FlutterEngine", null)
-          } else {
+          if (display == null) {
             result.error("404", "Can't find display with displayId is $displayId", null)
+            return
           }
+
+          // ✅ new config (NOTE: defaultUrl tidak termasuk trigger restart)
+          val newCfg = PresentationConfig(
+                  displayId = displayId,
+                  routerName = tag,
+                  mode = mode.lowercase(),
+                  isFullWebview = isFullWebView
+          )
+
+          val shouldRestart = lastConfig == null ||
+                  lastConfig!!.displayId != newCfg.displayId ||
+                  lastConfig!!.routerName != newCfg.routerName ||
+                  lastConfig!!.mode != newCfg.mode ||
+                  lastConfig!!.isFullWebview != newCfg.isFullWebview
+
+          // ✅ kalau masih showing & config sama => jangan spawn baru
+          if (presentation?.isShowing == true && !shouldRestart) {
+            Log.i(TAG, "showPresentation ignored (already showing with same config). Only updating URL if needed.")
+
+            // Optional: update URL walaupun config sama
+            try {
+              presentation?.loadUrl(defaultUrl)
+            } catch (_: Exception) {
+            }
+
+            result.success(true)
+            return
+          }
+
+          // ✅ config berubah / presentation belum ada => restart
+          Log.i(TAG, "Restarting presentation (shouldRestart=$shouldRestart). Dismissing old one if any...")
+
+          presentation?.dismiss()
+          presentation = null
+
+          // Pastikan engine tersedia (create / reuse)
+          val flutterEngine = createFlutterEngine(tag)
+          flutterEngine?.let {
+            flutterEngineChannel = MethodChannel(it.dartExecutor.binaryMessenger, "${viewTypeId}_engine")
+
+            presentation = context?.let { ctx ->
+              PresentationDisplay(ctx, tag, display, mode, defaultUrl, isFullWebView)
+            }
+
+            Log.i(TAG, "presentation: $presentation")
+            presentation?.show()
+
+            lastConfig = newCfg
+            result.success(true)
+          } ?: result.error("404", "Can't find FlutterEngine", null)
         } catch (e: Exception) {
           result.error(call.method, e.message, null)
         }
@@ -114,6 +151,7 @@ class PresentationDisplaysPlugin : FlutterPlugin, ActivityAware, MethodChannel.M
 
           presentation?.dismiss()
           presentation = null
+          lastConfig = null
           result.success(true)
         } catch (e: Exception) {
           result.error(call.method, e.message, null)
@@ -207,4 +245,13 @@ class DisplayConnectedStreamHandler(private var displayManager: DisplayManager?)
     handler = null
     displayManager?.unregisterDisplayListener(displayListener)
   }
+
+  private data class PresentationConfig(
+          val displayId: Int,
+          val routerName: String,
+          val mode: String,
+          val isFullWebview: Boolean
+  )
+
+  private var lastConfig: PresentationConfig? = null
 }

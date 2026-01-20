@@ -176,6 +176,7 @@ class PresentationDisplay(
         if (url.isNullOrEmpty()) return
         webView?.post {
             Log.d("PresentationDisplay", "Loading new URL: $url")
+            webView?.stopLoading()
             webView?.loadUrl(url)
         }
     }
